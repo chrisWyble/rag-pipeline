@@ -1,0 +1,19 @@
+# Core
+python-dotenv==1.0.1
+
+# OpenAI API
+openai>=1.12.0
+
+# Vector search
+faiss-cpu==1.8.0
+
+# API
+fastapi==0.110.0
+uvicorn==0.29.0
+
+# Data handling
+numpy==1.24.0
+tqdm==4.66.4
+
+# Optional (nice for notebooks/debugging)
+jupyter==1.0.0
