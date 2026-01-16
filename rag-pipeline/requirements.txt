@@ -14,6 +14,7 @@ uvicorn==0.29.0
 # Data handling
 numpy==1.24.0
 tqdm==4.66.4
+beautifulsoup4==4.12.3
 
 # Optional (nice for notebooks/debugging)
 jupyter==1.0.0
