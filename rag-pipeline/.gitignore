@@ -1,3 +1,4 @@
 /example_prompts/*
 /.venv
 *.json
+.env
