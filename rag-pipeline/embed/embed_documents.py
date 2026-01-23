@@ -17,6 +17,10 @@ META_PATH = "index/metadata.json"
 
 client = OpenAI()
 
+if not os.getenv("OPENAI_API_KEY"):
+    raise RuntimeError("OPENAI_API_KEY not set. Check your .env file.")
+
+
 # --------------------
 # Helpers
 # --------------------
