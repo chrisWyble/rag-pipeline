@@ -7,11 +7,11 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 # ---------- Config ----------
-DATA_DIR = Path("data/processed")
-OUTPUT_DIR = Path("data/embeddings")
+DATA_DIR = Path("data/silver")
+OUTPUT_DIR = Path("data/gold")
 CHUNK_SIZE = 400
 CHUNK_OVERLAP = 50
-MODEL = "text-embedding-3-small"  # cheapest + strong
+MODEL = "text-embedding-3-small"  # cheapest
 # ----------------------------
 
 load_dotenv(dotenv_path=".env")
@@ -25,15 +25,16 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def load_documents() -> List[dict]:
-    documents = []
-    for file in DATA_DIR.glob("*"):
-        if file.suffix not in {".txt"}:
-            continue
-        documents.append({
-            "source": file.name,
-            "text": file.read_text(encoding="utf-8")
-        })
-    return documents
+    chunks_file = DATA_DIR / "chunks.json"
+
+    if not chunks_file.exists():
+        raise FileNotFoundError("chunks.json not found in data/silver")
+
+    with chunks_file.open("r", encoding="utf-8") as f:
+        chunks = json.load(f)
+
+    return chunks
+
 
 
 def chunk_text(text: str) -> List[str]:
@@ -53,8 +54,6 @@ def chunk_text(text: str) -> List[str]:
     return chunks
 
 
-    return chunks
-
 
 def embed_texts(texts: List[str]) -> List[List[float]]:
     response = client.embeddings.create(
@@ -68,17 +67,17 @@ def main():
     all_records = []
 
     documents = load_documents()
-    print(f"Loaded {len(documents)} documents")
+    print(f"Loaded {len(documents)} chunks from silver data")
 
     for doc in documents:
         chunks = chunk_text(doc["text"])
-        print(f"{doc['source']} → {len(chunks)} chunks")
+        print(f"{doc['source_file']} → {len(chunks)} chunks")
 
         embeddings = embed_texts(chunks)
 
         for chunk, embedding in zip(chunks, embeddings):
             all_records.append({
-                "source": doc["source"],
+                "source": doc["source_file"],
                 "text": chunk,
                 "embedding": embedding
             })
