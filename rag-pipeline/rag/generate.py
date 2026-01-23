@@ -2,18 +2,17 @@ import os
 from typing import List
 
 from dotenv import load_dotenv
-from openai import OpenAI
 
 from index.retrieve import retrieve
-
+from rag.llm import chat
+from rag.cost import estimate_cost
 
 # ---------- Config ----------
-MODEL = "gpt-4o-mini"  # cheapest reasoning model
+MODEL = "gpt-4o-mini"  # cheap + strong
 TOP_K = 4
 # ---------------------------
 
 load_dotenv()
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 
 def build_context(chunks: List[dict]) -> str:
@@ -21,10 +20,10 @@ def build_context(chunks: List[dict]) -> str:
 
     for c in chunks:
         block = f"""
-            Source: {c['source']}
-            Content:
-            {c['text']}
-            """
+Source: {c['source']}
+Content:
+{c['text']}
+"""
         context_blocks.append(block.strip())
 
     return "\n\n---\n\n".join(context_blocks)
@@ -32,7 +31,6 @@ def build_context(chunks: List[dict]) -> str:
 
 def generate_answer(question: str) -> str:
     retrieved_chunks = retrieve(question, top_k=TOP_K)
-
     context = build_context(retrieved_chunks)
 
     system_prompt = (
@@ -52,16 +50,23 @@ Question:
 {question}
 """
 
-    response = client.chat.completions.create(
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
+
+    answer, usage = chat(
+        messages=messages,
         model=MODEL,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
         temperature=0.2
     )
 
-    return response.choices[0].message.content.strip()
+    cost = estimate_cost(MODEL, usage)
+
+    print(f"Cost: ${cost:.6f}")
+    print(f"Tokens: {usage.total_tokens}")
+
+    return answer
 
 
 if __name__ == "__main__":
