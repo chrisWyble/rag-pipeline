@@ -65,7 +65,7 @@ Question:
 
 
 if __name__ == "__main__":
-    question = "What time does MoMA close on Fridays?"
+    question = "Who is Jin Sun?"
     answer = generate_answer(question)
 
     print("\nAnswer:\n")
