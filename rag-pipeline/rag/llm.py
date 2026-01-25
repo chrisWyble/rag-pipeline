@@ -1,13 +1,14 @@
-from openai import OpenAI
 import os
+from openai import OpenAI
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-def chat(prompt, model="gpt-4o-mini"):
+def chat(messages, model="gpt-4o-mini", temperature=0.2):
     response = client.chat.completions.create(
         model=model,
-        messages=[{"role": "user", "content": prompt}]
+        messages=messages,
+        temperature=temperature,
     )
 
-    usage = response.usage
-    return response.choices[0].message.content, usage
+    return response.choices[0].message.content.strip(), response.usage
+

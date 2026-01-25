@@ -56,9 +56,8 @@ Question:
     ]
 
     answer, usage = chat(
-        messages=messages,
-        model=MODEL,
-        temperature=0.2
+        messages,
+        model=MODEL
     )
 
     cost = estimate_cost(MODEL, usage)
