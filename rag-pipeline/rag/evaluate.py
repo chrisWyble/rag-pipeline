@@ -1,24 +1,39 @@
+import json
 import time
 from rag.generate import generate_answer
 
-def keyword_recall(answer: str, keywords: list[str]) -> float:
-    hits = sum(1 for k in keywords if k.lower() in answer.lower())
-    return hits / len(keywords)
+EVAL_FILE = "data/eval/eval_cases.json"
 
-def run_eval(eval_data):
-    results = []
 
-    for item in eval_data:
+def run_eval():
+    with open(EVAL_FILE, "r", encoding="utf-8") as f:
+        cases = json.load(f)
+
+    passed = 0
+
+    for case in cases:
         start = time.time()
-        answer = generate_answer(item["question"])
-        latency = time.time() - start
+        answer = generate_answer(case["question"])
+        latency = round(time.time() - start, 2)
 
-        recall = keyword_recall(answer, item["expected_keywords"])
+        print("\n-------------------------")
+        print("Q:", case["question"])
+        print("A:", answer)
+        print("Latency:", latency, "sec")
 
-        results.append({
-            "question": item["question"],
-            "recall": recall,
-            "latency_sec": round(latency, 2)
-        })
+        if case.get("expect_refusal"):
+            if "don’t have enough information" in answer.lower():
+                passed += 1
+            else:
+                print("❌ Expected refusal")
+        else:
+            if any(k.lower() in answer.lower() for k in case["expected_contains"]):
+                passed += 1
+            else:
+                print("❌ Expected keywords not found")
 
-    return results
+    print(f"\n✅ Passed {passed}/{len(cases)} cases")
+
+
+if __name__ == "__main__":
+    run_eval()
